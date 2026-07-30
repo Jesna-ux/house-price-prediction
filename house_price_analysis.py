@@ -1,17 +1,4 @@
-"""
-House Price Prediction - Major Project
-Dataset: Kaggle House Prices - Advanced Regression Techniques
-Author: [Your Name]
 
-This script performs:
-1. Data loading & exploration
-2. Data cleaning (missing values)
-3. Exploratory Data Analysis (EDA) with visualizations
-4. Feature engineering
-5. Model building (Linear, Ridge, Lasso, Random Forest, Gradient Boosting)
-6. Model evaluation & comparison
-7. Feature importance analysis
-"""
 import joblib
 import pandas as pd
 import numpy as np
@@ -38,9 +25,7 @@ plt.rcParams['font.size'] = 11
 
 PLOTS_DIR = 'plots/'
 
-# ============================================================
 # 1. DATA LOADING
-# ============================================================
 print("="*60)
 print("1. DATA LOADING")
 print("="*60)
@@ -53,14 +38,11 @@ print(f"Test set shape: {test.shape}")
 print(f"\nTarget variable: SalePrice")
 print(train['SalePrice'].describe())
 
-# ============================================================
 # 2. EXPLORATORY DATA ANALYSIS
-# ============================================================
 print("\n" + "="*60)
 print("2. EXPLORATORY DATA ANALYSIS")
 print("="*60)
 
-# --- Target distribution ---
 fig, axes = plt.subplots(1, 2, figsize=(14, 5))
 sns.histplot(train['SalePrice'], kde=True, ax=axes[0], color='steelblue')
 axes[0].set_title('SalePrice Distribution (Original)')
@@ -76,7 +58,6 @@ plt.close()
 skewness = train['SalePrice'].skew()
 print(f"SalePrice skewness: {skewness:.3f} (log-transform recommended)")
 
-# --- Correlation heatmap (top features) ---
 numeric_cols = train.select_dtypes(include=[np.number]).columns
 corr = train[numeric_cols].corr()
 top_corr_features = corr['SalePrice'].abs().sort_values(ascending=False).head(15).index
@@ -92,7 +73,6 @@ plt.close()
 print("\nTop 10 features correlated with SalePrice:")
 print(corr['SalePrice'].abs().sort_values(ascending=False)[1:11])
 
-# --- Key relationships ---
 fig, axes = plt.subplots(2, 2, figsize=(14, 10))
 sns.scatterplot(data=train, x='GrLivArea', y='SalePrice', ax=axes[0,0], alpha=0.6, color='teal')
 axes[0,0].set_title('Living Area vs Sale Price')
@@ -109,7 +89,6 @@ plt.tight_layout()
 plt.savefig(PLOTS_DIR + '03_key_relationships.png', dpi=150)
 plt.close()
 
-# --- Neighborhood vs price ---
 plt.figure(figsize=(14, 6))
 order = train.groupby('Neighborhood')['SalePrice'].median().sort_values(ascending=False).index
 sns.boxplot(data=train, x='Neighborhood', y='SalePrice', order=order, palette='viridis')
@@ -119,7 +98,6 @@ plt.tight_layout()
 plt.savefig(PLOTS_DIR + '04_neighborhood_price.png', dpi=150)
 plt.close()
 
-# --- Missing data ---
 missing = train.isnull().sum()
 missing = missing[missing > 0].sort_values(ascending=False)
 missing_pct = (missing / len(train) * 100).round(1)
@@ -135,18 +113,15 @@ plt.tight_layout()
 plt.savefig(PLOTS_DIR + '05_missing_data.png', dpi=150)
 plt.close()
 
-# ============================================================
 # 3. DATA CLEANING & PREPROCESSING
-# ============================================================
 print("\n" + "="*60)
 print("3. DATA CLEANING & PREPROCESSING")
 print("="*60)
 
-# Combine train and test for consistent preprocessing (drop target from train)
 train_ids = train['Id']
 test_ids = test['Id']
 y = train['SalePrice'].copy()
-y_log = np.log1p(y)  # log-transform target to reduce skew
+y_log = np.log1p(y)  
 
 train_features = train.drop(['Id', 'SalePrice'], axis=1)
 test_features = test.drop(['Id'], axis=1)
@@ -154,8 +129,6 @@ all_data = pd.concat([train_features, test_features], axis=0, ignore_index=True)
 
 print(f"Combined dataset shape: {all_data.shape}")
 
-# --- Handle missing values based on data dictionary logic ---
-# Categorical columns where NA means "None"/absence of feature
 none_cols = ['PoolQC', 'MiscFeature', 'Alley', 'Fence', 'FireplaceQu',
              'GarageType', 'GarageFinish', 'GarageQual', 'GarageCond',
              'BsmtQual', 'BsmtCond', 'BsmtExposure', 'BsmtFinType1', 'BsmtFinType2',
@@ -163,17 +136,14 @@ none_cols = ['PoolQC', 'MiscFeature', 'Alley', 'Fence', 'FireplaceQu',
 for col in none_cols:
     all_data[col] = all_data[col].fillna('None')
 
-# Numeric columns where NA means 0 (no such feature)
 zero_cols = ['GarageYrBlt', 'GarageArea', 'GarageCars', 'BsmtFinSF1', 'BsmtFinSF2',
              'BsmtUnfSF', 'TotalBsmtSF', 'BsmtFullBath', 'BsmtHalfBath', 'MasVnrArea']
 for col in zero_cols:
     all_data[col] = all_data[col].fillna(0)
 
-# LotFrontage: impute by median within neighborhood
 all_data['LotFrontage'] = all_data.groupby('Neighborhood')['LotFrontage'].transform(
     lambda x: x.fillna(x.median()))
 
-# Remaining categorical: fill with mode
 mode_fill_cols = ['MSZoning', 'Utilities', 'Exterior1st', 'Exterior2nd',
                    'Electrical', 'KitchenQual', 'Functional', 'SaleType']
 for col in mode_fill_cols:
@@ -184,7 +154,6 @@ remaining_missing = remaining_missing[remaining_missing > 0]
 print(f"\nRemaining missing values after cleaning: {len(remaining_missing)}")
 if len(remaining_missing) > 0:
     print(remaining_missing)
-    # fill any leftovers
     for col in remaining_missing.index:
         if all_data[col].dtype == 'object':
             all_data[col] = all_data[col].fillna(all_data[col].mode()[0])
@@ -202,9 +171,7 @@ for col in all_data.columns:
 joblib.dump(defaults, 'defaults.pkl')
 print("Saved defaults.pkl")
 
-# ============================================================
 # 4. FEATURE ENGINEERING
-# ============================================================
 print("\n" + "="*60)
 print("4. FEATURE ENGINEERING")
 print("="*60)
@@ -226,7 +193,6 @@ all_data['IsRemodeled'] = (all_data['YearBuilt'] != all_data['YearRemodAdd']).as
 print("New engineered features: TotalSF, HouseAge, RemodAge, TotalBathrooms, "
       "TotalPorchSF, HasPool, Has2ndFloor, HasGarage, HasBasement, HasFireplace, IsRemodeled")
 
-# Reduce skew in numeric features via log1p
 numeric_feats = all_data.select_dtypes(include=[np.number]).columns
 skewed_feats = all_data[numeric_feats].apply(lambda x: x.skew()).sort_values(ascending=False)
 high_skew = skewed_feats[abs(skewed_feats) > 0.75]
@@ -238,17 +204,13 @@ print(f"\nApplying log1p transform to {len(high_skew)} highly skewed numeric fea
 for feat in high_skew.index:
     all_data[feat] = np.log1p(all_data[feat])
 
-# One-hot encode categorical variables
 all_data = pd.get_dummies(all_data, drop_first=True)
 print(f"\nFinal feature matrix shape after encoding: {all_data.shape}")
 
-# Split back into train/test
 X = all_data.iloc[:len(train), :]
 X_test_final = all_data.iloc[len(train):, :]
 
-# ============================================================
 # 5. MODEL BUILDING
-# ============================================================
 print("\n" + "="*60)
 print("5. MODEL BUILDING & EVALUATION")
 print("="*60)
@@ -276,9 +238,7 @@ for name, model in models.items():
     if name in ['Linear Regression', 'Ridge Regression', 'Lasso Regression']:
         model.fit(X_train_scaled, y_train)
         preds = model.predict(X_val_scaled)
-        # Use a Pipeline so the scaler is fit fresh on each CV fold's training
-        # portion only, rather than on the full X before splitting (which would
-        # leak validation-fold statistics into the training-fold scaling).
+
         cv_pipeline = Pipeline([('scaler', StandardScaler()), ('model', model)])
         cv_scores = cross_val_score(cv_pipeline, X, y_log, cv=kf,
                                      scoring='neg_root_mean_squared_error')
@@ -293,7 +253,6 @@ for name, model in models.items():
     r2 = r2_score(y_val, preds)
     cv_rmse = -cv_scores.mean()
 
-    # Convert back to actual dollar RMSE for interpretability
     actual_preds = np.expm1(preds)
     actual_val = np.expm1(y_val)
     dollar_rmse = np.sqrt(mean_squared_error(actual_val, actual_preds))
@@ -319,7 +278,6 @@ print("="*60)
 print(results_df.to_string(index=False))
 results_df.to_csv('plots/model_comparison.csv', index=False)
 
-# --- Model comparison chart ---
 plt.figure(figsize=(10, 6))
 sns.barplot(data=results_df, x='Model', y='R2 Score', palette='crest')
 plt.xticks(rotation=20)
@@ -331,9 +289,7 @@ plt.tight_layout()
 plt.savefig(PLOTS_DIR + '06_model_comparison.png', dpi=150)
 plt.close()
 
-# ============================================================
 # 6. FEATURE IMPORTANCE (Best model - Gradient Boosting)
-# ============================================================
 print("\n" + "="*60)
 print("6. FEATURE IMPORTANCE ANALYSIS")
 print("="*60)
@@ -353,7 +309,6 @@ plt.close()
 print("\nTop 15 most important features:")
 print(top_features)
 
-# --- Actual vs Predicted plot for best model ---
 best_preds_log = best_model.predict(X_val)
 best_preds = np.expm1(best_preds_log)
 actual_val = np.expm1(y_val)
@@ -370,15 +325,12 @@ plt.tight_layout()
 plt.savefig(PLOTS_DIR + '08_actual_vs_predicted.png', dpi=150)
 plt.close()
 
-# ============================================================
 # 7. FINAL TEST SET PREDICTIONS (Kaggle submission)
-# ============================================================
 print("\n" + "="*60)
 print("7. GENERATING TEST SET PREDICTIONS")
 print("="*60)
 
-# Refit the best model (Gradient Boosting) on ALL available training data
-# (not just the 80% split) before predicting on the untouched test set.
+
 final_model = GradientBoostingRegressor(n_estimators=300, max_depth=4,
                                          learning_rate=0.05, random_state=42)
 final_model.fit(X, y_log)
@@ -394,10 +346,8 @@ print("\n" + "="*60)
 print("ANALYSIS COMPLETE - All plots saved to plots directory")
 print("="*60)
 
-# Save the trained model
 joblib.dump(final_model, "model.pkl")
 
-# Save the feature names
 joblib.dump(X.columns.tolist(), "feature_columns.pkl")
 
 print("\n✅ Model saved successfully!")
