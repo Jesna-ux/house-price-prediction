@@ -42,8 +42,8 @@ estimate.
 
 <table>
 <tr>
-<td><img src="./screenshots/form.png" width="400"/></td>
-<td><img src="./screenshots/result.png" width="400"/></td>
+<td><img src="./screenshots/form.jpeg" width="400"/></td>
+<td><img src="./screenshots/result.jpeg" width="400"/></td>
 </tr>
 <tr>
 <td align="center"><em>Input form</em></td>
