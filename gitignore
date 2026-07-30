@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.Python
+*.egg-info/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Flask
+instance/
+.flaskenv
+
+# Raw Kaggle data (download separately, don't commit)
+train.csv
+test.csv
+data_description.txt
+sample_submission.csv
+submission.csv
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logs
+*.log

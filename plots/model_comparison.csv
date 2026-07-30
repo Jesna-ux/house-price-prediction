@@ -1,0 +1,6 @@
+Model,RMSE (log),CV RMSE (log),MAE (log),R2 Score,RMSE ($)
+Gradient Boosting,0.1395,0.1328,0.0913,0.8957,29645.0
+Lasso Regression,0.1472,0.1393,0.0895,0.8839,25857.0
+Ridge Regression,0.1467,0.143,0.0903,0.8846,25682.0
+Random Forest,0.1483,0.1437,0.0979,0.8821,30764.0
+Linear Regression,0.1393,0.1461,0.0867,0.896,24222.0

@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI House Price Estimator</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <script src="https://kit.fontawesome.com/6d2ea823d0.js" crossorigin="anonymous"></script>
+</head>
+
+<body>
+
+<div class="background"></div>
+
+<header class="navbar">
+
+    <div class="logo">
+        <i class="fa-solid fa-house"></i>
+        <span>Appraisal Desk AI</span>
+    </div>
+
+</header>
+
+<section class="hero">
+
+    <div class="hero-left">
+
+        <h1>AI Powered House Price Estimator</h1>
+
+        <p>
+
+            Estimate residential property prices using a Machine Learning model
+            trained on the Ames Housing Dataset.
+
+        </p>
+
+    </div>
+
+    <div class="hero-right">
+
+        <i class="fa-solid fa-building hero-icon"></i>
+
+    </div>
+
+</section>
+
+<form action="{{ url_for('predict') }}" method="post" class="main-form" id="estimate-form">
+
+<div class="cards">
+
+<!-- ======================= -->
+
+<div class="card">
+
+<h2>
+
+<i class="fa-solid fa-ruler-combined"></i>
+
+Property Size
+
+</h2>
+
+<div class="grid">
+
+<div class="input-box">
+
+<label>Lot Area (sq ft)</label>
+
+<input
+type="number"
+name="LotArea"
+value="9600"
+required>
+
+</div>
+
+<div class="input-box">
+
+<label>Living Area (sq ft)</label>
+
+<input
+type="number"
+name="GrLivArea"
+value="1500"
+required>
+
+</div>
+
+<div class="input-box">
+
+<label>1st Floor Area</label>
+
+<input
+type="number"
+name="FirstFlrSF"
+value="1000"
+required>
+
+</div>
+
+<div class="input-box">
+
+<label>2nd Floor Area</label>
+
+<input
+type="number"
+name="SecondFlrSF"
+value="500"
+required>
+
+</div>
+
+<div class="input-box">
+
+<label>Basement Area</label>
+
+<input
+type="number"
+name="TotalBsmtSF"
+value="800"
+required>
+
+</div>
+
+<div class="input-box">
+
+<label>Total Rooms</label>
+
+<input
+type="number"
+name="TotRmsAbvGrd"
+value="7"
+required>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- ======================= -->
+
+<div class="card">
+
+<h2>
+
+<i class="fa-solid fa-star"></i>
+
+Quality & Condition
+
+</h2>
+
+<div class="grid">
+
+<div class="input-box">
+
+<label>Overall Quality</label>
+
+<input
+type="number"
+name="OverallQual"
+value="6"
+min="1"
+max="10"
+required>
+
+</div>
+
+<div class="input-box">
+
+<label>Overall Condition</label>
+
+<input
+type="number"
+name="OverallCond"
+value="5"
+min="1"
+max="10"
+required>
+
+</div>
+
+<div class="input-box">
+
+<label>Year Built</label>
+
+<input
+type="number"
+name="YearBuilt"
+value="1998"
+required>
+
+</div>
+
+<div class="input-box">
+
+<label>Year Remodeled</label>
+
+<input
+type="number"
+name="YearRemodAdd"
+value="2003"
+required>
+
+</div>
+
+<div class="input-box full">
+
+<label>Neighborhood</label>
+
+<select name="Neighborhood">
+
+{% for n in neighborhoods %}
+
+<option value="{{ n }}" {% if n=='NAmes' %}selected{% endif %}>
+
+{{ n }}
+
+</option>
+
+{% endfor %}
+
+</select>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- ======================= -->
+
+<div class="card">
+
+<h2>
+
+<i class="fa-solid fa-house-circle-check"></i>
+
+Amenities
+
+</h2>
+
+<div class="grid">
+
+<div class="input-box">
+
+<label>Full Bathrooms</label>
+
+<input
+type="number"
+name="FullBath"
+value="2"
+required>
+
+</div>
+
+<div class="input-box">
+
+<label>Half Bathrooms</label>
+
+<input
+type="number"
+name="HalfBath"
+value="1"
+required>
+
+</div>
+
+<div class="input-box">
+
+<label>Basement Full Bath</label>
+
+<input
+type="number"
+name="BsmtFullBath"
+value="0"
+required>
+
+</div>
+
+<div class="input-box">
+
+<label>Basement Half Bath</label>
+
+<input
+type="number"
+name="BsmtHalfBath"
+value="0"
+required>
+
+</div>
+
+<div class="input-box">
+
+<label>Fireplaces</label>
+
+<input
+type="number"
+name="Fireplaces"
+value="1"
+required>
+
+</div>
+
+<div class="input-box">
+
+<label>Garage Cars</label>
+
+<input
+type="number"
+name="GarageCars"
+value="2"
+required>
+
+</div>
+
+<div class="input-box">
+
+<label>Garage Area</label>
+
+<input
+type="number"
+name="GarageArea"
+value="480"
+required>
+
+</div>
+
+<div class="input-box">
+
+<label>Year Sold</label>
+
+<input
+type="number"
+name="YrSold"
+value="2010"
+required>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+{% if load_error %}
+
+<div class="error-box">
+
+{{ load_error }}
+
+</div>
+
+{% endif %}
+
+<div class="button-area">
+
+<button type="submit" id="estimate-btn">
+
+<i class="fa-solid fa-chart-line"></i>
+
+Estimate Property Price
+
+</button>
+
+</div>
+
+</form>
+
+<script>
+document.getElementById("estimate-form").addEventListener("submit", function () {
+    var btn = document.getElementById("estimate-btn");
+    btn.disabled = true;
+    btn.classList.add("loading");
+    btn.innerHTML = '<i class="fa-solid fa-spinner"></i> Estimating...';
+});
+</script>
+
+<footer>
+
+Built with Flask • Gradient Boosting Regressor • Ames Housing Dataset
+
+</footer>
+
+</body>
+
+</html>
